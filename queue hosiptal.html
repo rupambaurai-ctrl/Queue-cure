@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Queue Cure '26 — Smart Clinic System</title>
+<!-- QR Code library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --teal:#0a7c63;--teal-d:#065a47;--teal-m:#12a07f;--teal-l:#e0f5ef;--teal-xl:#f0faf7;
+  --amber:#c47a15;--amber-l:#fef3e2;
+  --green:#2d7a3a;--green-l:#eaf5ec;
+  --blue:#1a6bbf;--blue-l:#e8f2fc;
+  --purple:#6b3fa0;--purple-l:#f0eaf8;
+  --red:#c0392b;--red-l:#fdecea;
+  --orange:#d96b2a;--orange-l:#fdf0e7;
+  --slate:#334155;--slate-m:#64748b;--slate-l:#94a3b8;
+  --border:#e2e8f0;--bg:#f0f4f8;--card:#ffffff;--text:#1e293b;
+  --shadow:0 2px 12px rgba(0,0,0,.07);--r:14px;--r-lg:18px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;}
+
+/* ── HEADER ── */
+.hdr{background:linear-gradient(135deg,var(--teal-d),var(--teal));height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;position:sticky;top:0;z-index:100;box-shadow:0 3px 20px rgba(0,0,0,.2);}
+.hdr-brand{display:flex;align-items:center;gap:10px;}
+.hdr-logo{width:36px;height:36px;background:rgba(255,255,255,.18);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.hdr-name{color:#fff;font-size:16px;font-weight:800;letter-spacing:-.4px;}
+.hdr-sub{color:rgba(255,255,255,.55);font-size:10px;letter-spacing:.6px;}
+.live-pill{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.13);color:#fff;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.8px;}
+.live-dot{width:7px;height:7px;background:#4ade80;border-radius:50%;animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.nav-tabs{display:flex;gap:3px;}
+.nav-tab{padding:7px 14px;border-radius:8px;border:none;background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);font-size:12px;font-weight:600;cursor:pointer;transition:.18s;font-family:inherit;}
+.nav-tab:hover{background:rgba(255,255,255,.2);color:#fff;}
+.nav-tab.on{background:#fff;color:var(--teal);box-shadow:0 2px 8px rgba(0,0,0,.15);}
+
+/* ── LAYOUT ── */
+.page{display:none;padding:1.5rem;max-width:1380px;margin:0 auto;animation:fadeUp .22s ease;}
+.page.on{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.sb{display:grid;grid-template-columns:350px 1fr;gap:1.25rem;align-items:start;}
+.col{display:flex;flex-direction:column;gap:1.25rem;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+
+/* ── CARD ── */
+.card{background:var(--card);border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--shadow);padding:1.25rem;}
+.sec{font-size:11px;font-weight:700;color:var(--slate-m);letter-spacing:.07em;text-transform:uppercase;margin-bottom:1rem;display:flex;align-items:center;gap:8px;}
+.sec .chip{background:var(--teal-l);color:var(--teal);padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700;}
+
+/* ── STATS ── */
+.stat{border-radius:12px;padding:.9rem 1.1rem;}
+.stat-l{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.72;margin-bottom:3px;}
+.stat-v{font-size:30px;font-weight:900;line-height:1;letter-spacing:-1px;}
+.stat-s{font-size:11px;opacity:.55;margin-top:3px;}
+
+/* ── FORM ── */
+.fg{margin-bottom:11px;}
+.fl{font-size:12px;font-weight:600;color:var(--slate-m);display:block;margin-bottom:5px;}
+.fi{width:100%;padding:9px 12px;border-radius:9px;border:1.5px solid var(--border);font-size:14px;outline:none;transition:.18s;background:#fff;color:var(--text);font-family:inherit;}
+.fi:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(10,124,99,.1);}
+textarea.fi{resize:vertical;min-height:58px;}
+select.fi{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;}
+
+/* ── BUTTONS ── */
+.btn{padding:10px 20px;border-radius:9px;border:none;font-size:13px;font-weight:700;cursor:pointer;transition:.18s;letter-spacing:.1px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;}
+.btn-teal{background:var(--teal);color:#fff;}
+.btn-teal:hover{background:var(--teal-d);transform:translateY(-1px);box-shadow:0 4px 14px rgba(10,124,99,.3);}
+.btn-coral{background:#d04a2e;color:#fff;}
+.btn-coral:hover{background:#b53d24;transform:translateY(-1px);}
+.btn-ghost{background:transparent;color:var(--slate);border:1.5px solid var(--border);}
+.btn-ghost:hover{background:var(--bg);}
+.btn-blue{background:var(--blue);color:#fff;}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:7px;}
+.btn-w{width:100%;}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;box-shadow:none!important;}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;}
+.bw{background:var(--amber-l);color:var(--amber);}
+.bc{background:var(--teal-l);color:var(--teal);}
+.bd{background:var(--green-l);color:var(--green);}
+.br{background:var(--red-l);color:var(--red);}
+.bp{background:var(--blue-l);color:var(--blue);}
+.bs{background:var(--purple-l);color:var(--purple);}
+.bo{background:var(--orange-l);color:var(--orange);}
+
+/* ── PATIENT ROWS ── */
+.prow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:#fff;transition:.18s;margin-bottom:8px;}
+.prow:hover{border-color:#9ed9cc;box-shadow:0 2px 8px rgba(10,124,99,.1);}
+.prow.p-next{border-color:var(--amber);background:#fffbf2;}
+.prow.p-curr{border-color:var(--teal);background:var(--teal-l);box-shadow:0 0 0 2px rgba(10,124,99,.15);}
+.tok-bub{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;}
+.tok-w{background:var(--amber-l);color:var(--amber);}
+.tok-c{background:var(--teal);color:#fff;}
+.tok-d{background:var(--green-l);color:var(--green);}
+
+/* ── SERVING HERO ── */
+.sh{background:linear-gradient(135deg,var(--teal-d) 0%,var(--teal-m) 100%);border-radius:var(--r-lg);padding:1.75rem;color:#fff;position:relative;overflow:hidden;}
+.sh::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;background:rgba(255,255,255,.04);border-radius:50%;}
+.sh-lbl{font-size:11px;font-weight:700;letter-spacing:1.2px;opacity:.6;margin-bottom:4px;position:relative;z-index:1;}
+.sh-tok{font-size:72px;font-weight:900;line-height:1;letter-spacing:-3px;position:relative;z-index:1;transition:all .3s;}
+.sh-name{font-size:17px;font-weight:700;margin-top:5px;position:relative;z-index:1;}
+.sh-detail{font-size:12px;opacity:.65;margin-top:3px;position:relative;z-index:1;}
+.sh-timer{font-size:13px;font-weight:700;margin-top:10px;position:relative;z-index:1;display:flex;align-items:center;gap:8px;}
+.timer-bar{flex:1;height:6px;background:rgba(255,255,255,.2);border-radius:6px;overflow:hidden;}
+.timer-fill{height:100%;background:rgba(255,255,255,.8);border-radius:6px;transition:width 1s linear;}
+
+/* ── WR HERO ── */
+.wr-hero{background:linear-gradient(150deg,var(--teal-d) 0%,var(--teal-m) 100%);border-radius:var(--r-lg);padding:3rem 2rem;color:#fff;text-align:center;margin-bottom:1.5rem;position:relative;overflow:hidden;}
+.wr-hero::after{content:'℞';position:absolute;bottom:-20px;right:20px;font-size:140px;font-weight:900;opacity:.04;pointer-events:none;}
+.wr-big{font-size:100px;font-weight:900;line-height:1;letter-spacing:-4px;text-shadow:0 4px 24px rgba(0,0,0,.2);position:relative;z-index:1;transition:all .4s;}
+.wr-lbl{font-size:11px;font-weight:700;letter-spacing:1.5px;opacity:.6;margin-bottom:6px;}
+.wr-name{font-size:20px;font-weight:700;margin-top:8px;}
+.wr-doc{font-size:13px;opacity:.6;margin-top:3px;}
+
+/* ── QUEUE BOARD ROWS ── */
+.qbr{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:#fff;margin-bottom:7px;transition:.18s;}
+.qbr.qb1{background:var(--teal-l);border-color:var(--teal);}
+.qbr.qbm{background:var(--amber-l);border-color:var(--amber);}
+
+/* ── SLOT ── */
+.slot{padding:9px 6px;border-radius:9px;border:1.5px solid;text-align:center;cursor:pointer;transition:.15s;}
+.slot.open{border-color:var(--green);background:var(--green-l);color:var(--green);}
+.slot.open:hover{background:#d3edda;}
+.slot.booked{border-color:var(--border);background:#f8f8f8;color:#bbb;cursor:not-allowed;}
+.slot.picked{border-color:var(--teal);background:var(--teal);color:#fff;}
+
+/* ── SCHEME CARDS ── */
+.sc-card{border-radius:13px;padding:16px;border:1.5px solid;cursor:pointer;transition:.2s;position:relative;overflow:hidden;}
+.sc-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.1);}
+.sc-ribbon{position:absolute;top:0;right:0;font-size:9px;font-weight:800;padding:3px 10px;border-bottom-left-radius:8px;}
+
+/* ── DOCTOR CARDS ── */
+.dc-card{border-radius:13px;padding:16px;border:1.5px solid var(--border);background:#fff;transition:.2s;}
+.dc-card:hover{border-color:var(--teal-m);box-shadow:0 4px 18px rgba(10,124,99,.1);}
+
+/* ── QR MODAL / PATIENT CARD ── */
+.pt-card-header{background:linear-gradient(135deg,var(--teal),var(--blue));border-radius:var(--r);padding:1.5rem;color:#fff;margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;}
+.pt-qr-wrap{background:#fff;border-radius:10px;padding:10px;width:100px;height:100px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* ── RX HEADER ── */
+.rx-hdr{background:linear-gradient(135deg,var(--teal),var(--blue));border-radius:var(--r);padding:1.5rem;color:#fff;margin-bottom:1.25rem;}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.tbl th{background:#f8fafc;padding:9px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--slate-m);letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--border);}
+.tbl td{padding:10px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:#fafbfd;}
+
+/* ── FEE TABLE ── */
+.fee-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13px;}
+.fee-row:last-child{border-bottom:none;font-weight:800;font-size:14px;color:var(--teal);margin-top:4px;padding-top:12px;border-top:2px solid var(--border);}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.52);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(4px);}
+.overlay.on{display:flex;}
+.modal{background:#fff;border-radius:var(--r-lg);padding:2rem;max-width:680px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.22);animation:slideUp .25s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.m-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.m-title{font-size:18px;font-weight:800;}
+.m-x{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--slate-m);}
+
+/* ── AUTO TIMER ── */
+.auto-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.15);color:#fff;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;}
+@keyframes pulse2{0%,100%{opacity:1}50%{opacity:.5}}
+.auto-badge.active{animation:pulse2 1s infinite;}
+
+/* ── PROGRESS ── */
+.prog{height:5px;background:#e2e8f0;border-radius:5px;overflow:hidden;margin-top:8px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--teal-m));border-radius:5px;transition:width .5s;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 18px;border-radius:12px;font-size:13px;font-weight:700;z-index:300;opacity:0;transform:translateY(8px);transition:.28s;pointer-events:none;max-width:340px;box-shadow:0 8px 30px rgba(0,0,0,.2);}
+.toast.on{opacity:1;transform:none;}
+.t-ok{background:var(--teal);color:#fff;}
+.t-warn{background:var(--amber);color:#fff;}
+.t-err{background:var(--red);color:#fff;}
+.t-info{background:var(--slate);color:#fff;}
+
+/* ── SCHEME CATEGORY PILL ── */
+.cat-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;border:1.5px solid;transition:.15s;}
+
+hr.d{border:none;border-top:1px solid var(--border);margin:1rem 0;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-thumb{background:#cbd5e0;border-radius:10px;}
+.empty{text-align:center;padding:2.5rem;color:var(--slate-l);}
+.empty-icon{font-size:40px;margin-bottom:10px;}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+@media(max-width:1050px){.sb{grid-template-columns:1fr}}
+@media(max-width:720px){.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}.nav-tabs{display:none}}
+@media(max-width:520px){.g2,.g3,.g4{grid-template-columns:1fr}.wr-big{font-size:72px}}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header class="hdr">
+  <div class="hdr-brand">
+    <div class="hdr-logo">🏥</div>
+    <div>
+      <div class="hdr-name">Queue Cure '26</div>
+      <div class="hdr-sub">AIIMS COMMUNITY HEALTH CENTRE · NEW DELHI</div>
+    </div>
+    <div class="live-pill"><span class="live-dot"></span>LIVE</div>
+  </div>
+  <nav class="nav-tabs">
+    <button class="nav-tab on" onclick="go('reception')">🖥 Reception</button>
+    <button class="nav-tab" onclick="go('appointments')">📅 Appointments</button>
+    <button class="nav-tab" onclick="go('doctors')">👨‍⚕️ Doctors</button>
+    <button class="nav-tab" onclick="go('schemes')">🏛 Schemes</button>
+    <button class="nav-tab" onclick="go('waiting')">🪑 Waiting Room</button>
+    <button class="nav-tab" onclick="go('records')">📋 Records</button>
+  </nav>
+</header>
+
+<!-- ═══════════════════════ RECEPTION ═══════════════════════ -->
+<div class="page on" id="page-reception">
+  <div class="sb">
+    <div class="col">
+
+      <!-- Register -->
+      <div class="card">
+        <div class="sec">➕ Register Patient</div>
+        <div class="fg"><label class="fl">Full Name *</label><input class="fi" id="rn" placeholder="e.g. Priya Sharma"/></div>
+        <div class="fg"><label class="fl">Phone</label><input class="fi" id="rph" placeholder="+91 98765 43210"/></div>
+        <div class="g2" style="gap:10px;margin-bottom:11px;">
+          <div><label class="fl">Age</label><input class="fi" id="rage" type="number" min="0" max="120" placeholder="Years"/></div>
+          <div><label class="fl">Gender</label>
+            <select class="fi" id="rgender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select>
+          </div>
+        </div>
+        <div class="fg"><label class="fl">Blood Group</label>
+          <select class="fi" id="rblood"><option value="">Unknown</option>
+            <option>A+</option><option>A−</option><option>B+</option><option>B−</option>
+            <option>O+</option><option>O−</option><option>AB+</option><option>AB−</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">Assign Doctor</label><select class="fi" id="rdoc"></select></div>
+        <div class="fg"><label class="fl">Chief Complaint</label><input class="fi" id="rcomp" placeholder="e.g. Fever, Follow-up, Chest pain…"/></div>
+
+        <!-- Category & Scheme for fees -->
+        <div class="g2" style="gap:10px;margin-bottom:11px;">
+          <div><label class="fl">Category</label>
+            <select class="fi" id="rcat" onchange="updateFeePreview()">
+              <option value="general">General</option>
+              <option value="obc">OBC</option>
+              <option value="ews">EWS</option>
+              <option value="sc_st">SC / ST</option>
+              <option value="bpl">BPL</option>
+            </select>
+          </div>
+          <div><label class="fl">Govt Scheme</label>
+            <select class="fi" id="rscheme" onchange="updateFeePreview()"><option value="">None / Self-pay</option></select>
+          </div>
+        </div>
+
+        <!-- Fee Preview -->
+        <div id="fee-preview" style="background:var(--teal-xl);border-radius:10px;padding:12px 14px;margin-bottom:12px;border:1px solid var(--teal-l);display:none;">
+          <div style="font-size:11px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">💰 Fee Estimate</div>
+          <div class="fee-row"><span>Consultation Fee</span><span id="fp-consult">₹0</span></div>
+          <div class="fee-row"><span>Scheme Discount</span><span id="fp-disc" style="color:var(--green);">−₹0</span></div>
+          <div class="fee-row"><span>Category Concession</span><span id="fp-cat" style="color:var(--blue);">−₹0</span></div>
+          <div class="fee-row"><span>Total Payable</span><span id="fp-total">₹0</span></div>
+        </div>
+
+        <button class="btn btn-teal btn-w" onclick="registerPatient()">🎫 Issue Token & Register</button>
+        <div id="issue-flash" style="margin-top:10px;display:none;"></div>
+      </div>
+
+      <!-- Settings -->
+      <div class="card">
+        <div class="sec">⚙️ Queue Controls</div>
+        <label class="fl">Avg. Consultation Time (Auto-advance)</label>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;">
+          <input type="range" id="avg-sl" min="2" max="30" value="8" style="flex:1;"
+                 oninput="S.avgTime=+this.value;document.getElementById('avg-lbl').textContent=this.value+'m';save();renderAll();"/>
+          <span id="avg-lbl" style="font-size:22px;font-weight:900;color:var(--teal);min-width:44px;text-align:right;">8m</span>
+        </div>
+        <div style="font-size:12px;color:var(--slate-m);margin-bottom:1rem;">⏱ After this time, next patient is automatically called</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+          <label style="font-size:13px;font-weight:600;flex:1;">Auto-Advance Queue</label>
+          <label style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer;">
+            <input type="checkbox" id="auto-toggle" style="opacity:0;width:0;height:0;" onchange="toggleAutoAdvance(this.checked)"/>
+            <span style="position:absolute;inset:0;background:#ccc;border-radius:24px;transition:.3s;" id="auto-knob"></span>
+            <span style="position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.3s;box-shadow:0 1px 4px rgba(0,0,0,.2);" id="auto-thumb"></span>
+          </label>
+        </div>
+        <hr class="d"/>
+        <button class="btn btn-coral btn-w" onclick="callNext()" id="call-btn">📢 Call Next Patient</button>
+        <div style="margin-top:8px;"><button class="btn btn-ghost btn-w btn-sm" onclick="resetQueue()">🔄 Reset Queue (End of Day)</button></div>
+      </div>
+    </div><!-- /left -->
+
+    <div class="col">
+      <!-- Stats -->
+      <div class="g4">
+        <div class="stat" style="background:var(--amber-l)"><div class="stat-l" style="color:var(--amber)">Waiting</div><div class="stat-v" style="color:var(--amber)" id="sw">0</div><div class="stat-s" style="color:var(--amber)">in queue</div></div>
+        <div class="stat" style="background:var(--teal-l)"><div class="stat-l" style="color:var(--teal)">In Consult</div><div class="stat-v" style="color:var(--teal)" id="sc">0</div><div class="stat-s" style="color:var(--teal)">right now</div></div>
+        <div class="stat" style="background:var(--green-l)"><div class="stat-l" style="color:var(--green)">Seen Today</div><div class="stat-v" style="color:var(--green)" id="sd">0</div><div class="stat-s" style="color:var(--green)">completed</div></div>
+        <div class="stat" style="background:var(--blue-l)"><div class="stat-l" style="color:var(--blue)">Revenue</div><div class="stat-v" style="color:var(--blue);font-size:22px;" id="srev">₹0</div><div class="stat-s" style="color:var(--blue)">collected</div></div>
+      </div>
+
+      <!-- Serving Hero -->
+      <div class="sh" id="sh-card">
+        <div class="sh-lbl">NOW SERVING — TOKEN</div>
+        <div class="sh-tok" id="sh-tok">—</div>
+        <div class="sh-name" id="sh-name">No patient in consultation</div>
+        <div class="sh-detail" id="sh-detail"></div>
+        <div class="sh-timer" id="sh-timer-wrap" style="display:none;">
+          <span class="auto-badge" id="auto-badge">⏱ <span id="timer-disp">8:00</span></span>
+          <div class="timer-bar"><div class="timer-fill" id="timer-fill" style="width:100%"></div></div>
+          <span id="sh-scheme-badge"></span>
+        </div>
+      </div>
+
+      <!-- Queue -->
+      <div class="card">
+        <div class="sec">📋 Live Queue <span class="chip" id="q-chip">0 waiting</span></div>
+        <div id="queue-list"><div class="empty"><div class="empty-icon">✓</div>Queue empty — register a patient to begin</div></div>
+      </div>
+
+      <!-- Done -->
+      <div class="card" id="done-card" style="display:none;">
+        <div class="sec">✅ Completed Today</div>
+        <div id="done-wrap" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      </div>
+
+    </div><!-- /right -->
+  </div>
+</div>
+
+<!-- ═══════════════════════ APPOINTMENTS ═══════════════════════ -->
+<div class="page" id="page-appointments">
+  <div class="sb">
+    <div class="col">
+      <div class="card">
+        <div class="sec">📅 Book Appointment</div>
+        <div class="fg"><label class="fl">Patient Name *</label><input class="fi" id="an" placeholder="Full name"/></div>
+        <div class="fg"><label class="fl">Phone *</label><input class="fi" id="aph" placeholder="+91 XXXXX XXXXX"/></div>
+        <div class="fg"><label class="fl">Doctor *</label><select class="fi" id="adoc" onchange="renderSlots()"></select></div>
+        <div class="fg"><label class="fl">Date *</label><input class="fi" type="date" id="adate" onchange="renderSlots()"/></div>
+        <div class="fg">
+          <label class="fl">Time Slot</label>
+          <div id="slots-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;"></div>
+          <input type="hidden" id="atime"/>
+        </div>
+        <div class="fg"><label class="fl">Reason</label><input class="fi" id="areason" placeholder="Brief description"/></div>
+        <div class="fg"><label class="fl">Category</label>
+          <select class="fi" id="acat">
+            <option value="general">General</option><option value="obc">OBC</option>
+            <option value="ews">EWS</option><option value="sc_st">SC / ST</option><option value="bpl">BPL</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">Govt Scheme</label><select class="fi" id="ascheme"><option value="">None / Self-pay</option></select></div>
+        <button class="btn btn-teal btn-w" onclick="bookAppt()">📅 Confirm Appointment</button>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="sec">📋 Today's Schedule <span class="chip" id="appt-chip">0 booked</span></div>
+        <div id="appt-list"><div class="empty"><div class="empty-icon">📅</div>No appointments today</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ DOCTORS ═══════════════════════ -->
+<div class="page" id="page-doctors">
+  <div class="card">
+    <div class="sec">👨‍⚕️ Medical Team <span class="chip">6 Specialists</span></div>
+    <div class="g3" id="doc-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ SCHEMES ═══════════════════════ -->
+<div class="page" id="page-schemes">
+  <div class="card">
+    <div class="sec">🏛 Government Health Schemes <span class="chip">6 Active</span></div>
+    <p style="font-size:13px;color:var(--slate-m);margin-bottom:1.5rem;">Real GoI programmes. Click any card for details, eligibility, and to apply to a patient — scheme automatically reduces patient fee.</p>
+    <div class="g3" id="scheme-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ WAITING ROOM ═══════════════════════ -->
+<div class="page" id="page-waiting">
+  <div class="wr-hero">
+    <div class="wr-lbl">NOW SERVING — TOKEN NUMBER</div>
+    <div class="wr-big" id="wr-tok">—</div>
+    <div class="wr-name" id="wr-name">Waiting to begin</div>
+    <div class="wr-doc"  id="wr-doc"></div>
+    <div style="margin-top:1.25rem;font-size:11px;opacity:.35;">Auto-refreshes · Queue Cure '26</div>
+  </div>
+  <div class="g3" style="margin-bottom:1.5rem;">
+    <div class="stat" style="background:#fff;border:1px solid var(--border)"><div class="stat-l" style="color:var(--amber)">Waiting</div><div class="stat-v" style="color:var(--amber)" id="wr-w">0</div></div>
+    <div class="stat" style="background:#fff;border:1px solid var(--border)"><div class="stat-l" style="color:var(--teal)">Avg. Wait/Patient</div><div class="stat-v" style="color:var(--teal)" id="wr-avg">8m</div></div>
+    <div class="stat" style="background:#fff;border:1px solid var(--border)"><div class="stat-l" style="color:var(--green)">Seen Today</div><div class="stat-v" style="color:var(--green)" id="wr-done">0</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="sec">🔍 Track My Token</div>
+      <div style="display:flex;gap:10px;margin-bottom:1rem;">
+        <input class="fi" id="track-inp" placeholder="Enter token number" type="number" min="1"/>
+        <button class="btn btn-teal" onclick="trackToken()">Track</button>
+      </div>
+      <div id="track-result"></div>
+    </div>
+    <div class="card">
+      <div class="sec">📊 Live Queue Board</div>
+      <div id="wr-board"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ RECORDS ═══════════════════════ -->
+<div class="page" id="page-records">
+  <div class="card">
+    <div class="sec">📋 Patient Records &amp; Prescriptions</div>
+    <div style="display:flex;gap:12px;margin-bottom:1.25rem;flex-wrap:wrap;align-items:center;">
+      <input class="fi" id="rec-q" placeholder="Search name, token, phone…" style="max-width:280px;" oninput="filterRec()"/>
+      <select class="fi" style="max-width:190px;" id="rec-f" onchange="filterRec()">
+        <option value="">All status</option>
+        <option value="waiting">Waiting</option>
+        <option value="in-consultation">In Consultation</option>
+        <option value="done">Done</option>
+      </select>
+      <div style="margin-left:auto;font-size:13px;font-weight:700;color:var(--teal);">
+        Total Revenue: <span id="rec-rev" style="font-size:16px;">₹0</span>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="tbl">
+        <thead><tr>
+          <th>Token</th><th>Patient</th><th>Age/Sex</th><th>Doctor</th>
+          <th>Complaint</th><th>Category</th><th>Scheme</th><th>Fee Paid</th><th>Status</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="rec-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PRESCRIPTION MODAL ═══ -->
+<div class="overlay" id="rx-overlay">
+  <div class="modal" style="max-width:760px;">
+    <div class="m-hdr"><div class="m-title">📝 Prescription &amp; Notes</div><button class="m-x" onclick="closeModal('rx-overlay')">✕</button></div>
+    <div id="rx-body"></div>
+  </div>
+</div>
+
+<!-- ═══ PATIENT CARD / QR MODAL ═══ -->
+<div class="overlay" id="pt-overlay">
+  <div class="modal" style="max-width:600px;">
+    <div class="m-hdr"><div class="m-title">🪪 Patient Health Card</div><button class="m-x" onclick="closeModal('pt-overlay')">✕</button></div>
+    <div id="pt-body"></div>
+  </div>
+</div>
+
+<!-- ═══ SCHEME MODAL ═══ -->
+<div class="overlay" id="sch-overlay">
+  <div class="modal">
+    <div class="m-hdr"><div class="m-title" id="sch-title">Scheme Details</div><button class="m-x" onclick="closeModal('sch-overlay')">✕</button></div>
+    <div id="sch-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATIC DATA ──────────────────────────────────────────────
+
+const DOCTORS = [
+  {id:'d1',name:'Dr. Ananya Krishnan',spec:'General Medicine',qual:'MBBS, MD (AIIMS)',exp:'12 yrs',icon:'👩‍⚕️',room:'OPD-101',avail:true,
+   slots:['09:00','09:30','10:00','10:30','11:00','11:30','14:00','14:30','15:00','15:30'],fee:300},
+  {id:'d2',name:'Dr. Rajesh Patel',spec:'Cardiology',qual:'MBBS, DM',exp:'18 yrs',icon:'👨‍⚕️',room:'OPD-204',avail:true,
+   slots:['09:00','09:30','10:00','11:00','11:30','14:00','15:00','15:30'],fee:500},
+  {id:'d3',name:'Dr. Sunita Mehra',spec:'Paediatrics',qual:'MBBS, DCH, DNB',exp:'9 yrs',icon:'👩‍⚕️',room:'OPD-105',avail:true,
+   slots:['09:00','09:30','10:00','10:30','11:00','14:00','14:30','15:00','15:30'],fee:350},
+  {id:'d4',name:'Dr. Vikram Nair',spec:'Orthopaedics',qual:'MBBS, MS (Ortho)',exp:'14 yrs',icon:'👨‍⚕️',room:'OPD-301',avail:false,
+   slots:['10:00','10:30','11:00','14:00','14:30'],fee:450},
+  {id:'d5',name:'Dr. Preethi Rao',spec:'Gynaecology',qual:'MBBS, MS (OBG)',exp:'11 yrs',icon:'👩‍⚕️',room:'OPD-206',avail:true,
+   slots:['09:00','09:30','10:00','10:30','11:00','14:00','14:30','15:00'],fee:400},
+  {id:'d6',name:'Dr. Arun Sharma',spec:'Dermatology',qual:'MBBS, DVD, DNB',exp:'7 yrs',icon:'👨‍⚕️',room:'OPD-108',avail:true,
+   slots:['09:30','10:00','10:30','11:00','11:30','15:00','15:30'],fee:350},
+];
+
+const SCHEMES = [
+  {id:'pmjay',abbr:'PM-JAY',name:'Ayushman Bharat PM-JAY',ministry:'MoHFW',
+   coverage:'₹5 lakh/family/year',eligible:'BPL / SECC listed families',
+   icon:'🏛',c:'#0a7c63',bg:'#e0f5ef',disc:100,
+   desc:'World\'s largest health assurance scheme. Covers 10.74 crore families for hospitalisation at empanelled hospitals. 1,949+ medical packages.',
+   docs:['Aadhaar Card','Ration Card','SECC/BPL Certificate'],active:true},
+  {id:'cghs',abbr:'CGHS',name:'Central Govt Health Scheme',ministry:'MoHFW',
+   coverage:'Unlimited OPD + IPD',eligible:'Central Govt employees & pensioners',
+   icon:'🏢',c:'#1a6bbf',bg:'#e8f2fc',disc:50,
+   desc:'Comprehensive healthcare for central govt employees & pensioners across 76 cities. Covers OPD, specialist, diagnostics and hospitalisation.',
+   docs:['CGHS Card','Employee ID','Aadhaar Card'],active:true},
+  {id:'esic',abbr:'ESIC',name:'Employee State Insurance',ministry:'Labour',
+   coverage:'Free medical + 70% wage',eligible:'Employees earning ≤ ₹21,000/month',
+   icon:'🏭',c:'#6b3fa0',bg:'#f0eaf8',disc:100,
+   desc:'ESI scheme for organised-sector workers. Full medical + cash benefits during sickness, maternity and employment injury.',
+   docs:['ESI Card','Employer Certificate','Aadhaar Card'],active:true},
+  {id:'rsby',abbr:'RSBY',name:'Rashtriya Swasthya Bima Yojana',ministry:'Labour',
+   coverage:'₹30,000/family/year',eligible:'BPL families — unorganised sector',
+   icon:'🃏',c:'#c0392b',bg:'#fdecea',disc:80,
+   desc:'Smart-card cashless insurance for BPL families. Covers hospitalisation up to ₹30,000 per annum at empanelled hospitals.',
+   docs:['RSBY Smart Card','Aadhaar Card','Ration Card'],active:true},
+  {id:'nhm',abbr:'NHM',name:'National Health Mission',ministry:'MoHFW',
+   coverage:'Free primary healthcare',eligible:'Rural & urban poor population',
+   icon:'🌿',c:'#2d7a3a',bg:'#eaf5ec',disc:100,
+   desc:'Free consultations, essential medicines, diagnostics, maternal & child health at PHCs and CHCs across India.',
+   docs:['Aadhaar Card','Residence Proof'],active:true},
+  {id:'jsy',abbr:'JSY',name:'Janani Suraksha Yojana',ministry:'MoHFW',
+   coverage:'₹1,400 (rural) cash',eligible:'Pregnant women — BPL/SC/ST',
+   icon:'👶',c:'#c47a15',bg:'#fef3e2',disc:100,
+   desc:'Safe motherhood intervention under NHM. Cash assistance to BPL pregnant women for institutional delivery at government facilities.',
+   docs:['MCH Card','Aadhaar Card','Bank Account'],active:true},
+];
+
+// Category concessions on consultation fee
+const CAT_DISC = { general:0, obc:20, ews:30, sc_st:50, bpl:70 };
+const CAT_LABEL = { general:'General',obc:'OBC',ews:'EWS',sc_st:'SC/ST',bpl:'BPL' };
+
+const MEDICINES = [
+  {name:'Paracetamol 500mg',use:'Fever / Pain',dose:'1 tab TDS'},
+  {name:'Dolo 650mg',use:'Fever / Viral illness',dose:'1 tab TDS × 3 days'},
+  {name:'Amoxicillin 500mg',use:'Bacterial infection',dose:'1 cap BD × 7 days'},
+  {name:'Azithromycin 500mg',use:'ENT / Chest infection',dose:'1 tab OD × 3 days'},
+  {name:'Ibuprofen 400mg',use:'Pain / Inflammation',dose:'1 tab TDS after food'},
+  {name:'Omeprazole 20mg',use:'Acidity / GERD',dose:'1 cap OD before breakfast'},
+  {name:'Pantoprazole 40mg',use:'Ulcer / GERD',dose:'1 tab OD before meal'},
+  {name:'Cetirizine 10mg',use:'Allergy / Urticaria',dose:'1 tab HS × 5 days'},
+  {name:'Metformin 500mg',use:'Type-2 Diabetes',dose:'1 tab BD with meals'},
+  {name:'Amlodipine 5mg',use:'Hypertension',dose:'1 tab OD morning'},
+  {name:'Atorvastatin 10mg',use:'Hypercholesterolaemia',dose:'1 tab OD at bedtime'},
+  {name:'Levothyroxine 50mcg',use:'Hypothyroidism',dose:'1 tab OD empty stomach'},
+  {name:'Salbutamol Inhaler',use:'Asthma / Wheeze',dose:'2 puffs QID PRN'},
+  {name:'ORS Sachet',use:'Dehydration / Diarrhoea',dose:'1 sachet in 1L water PRN'},
+  {name:'Vitamin D3 60000IU',use:'Vitamin D deficiency',dose:'1 cap weekly × 8 wks'},
+  {name:'Metronidazole 400mg',use:'Anaerobic infection',dose:'1 tab TDS × 5 days'},
+];
+
+// ─── STATE ────────────────────────────────────────────────────
+let S = {
+  patients:[], appointments:[], nextToken:1,
+  avgTime:8, currentToken:null, autoAdvance:false,
+  bookedSlots:{}, lastUpdated:0,
+};
+let tempMeds = [];
+let rxPid = null;
+let autoTimer = null;
+let timerSecs = 0;
+let timerInterval = null;
+
+function load(){
+  try{const r=localStorage.getItem('qc26_v3');if(r){const p=JSON.parse(r);S={...S,...p};}}catch(e){}
+}
+function save(){
+  S.lastUpdated=Date.now();
+  try{localStorage.setItem('qc26_v3',JSON.stringify(S));}catch(e){}
+}
+
+// ─── INIT ──────────────────────────────────────────────────────
+function init(){
+  load();
+  fillDropdowns();
+  buildSchemes();
+  buildDoctors();
+  renderAll();
+  // date default
+  const d=document.getElementById('adate');
+  if(d){const t=new Date().toISOString().slice(0,10);d.value=t;d.min=t;}
+  // sync slider
+  document.getElementById('avg-sl').value=S.avgTime;
+  document.getElementById('avg-lbl').textContent=S.avgTime+'m';
+  // sync auto toggle
+  if(S.autoAdvance)setAutoToggleUI(true);
+  // live sync across tabs
+  setInterval(()=>{
+    try{const r=localStorage.getItem('qc26_v3');
+      if(r){const p=JSON.parse(r);if(p.lastUpdated!==S.lastUpdated){S={...S,...p};renderAll();}}
+    }catch(e){}
+  },1000);
+  // Fee preview triggers
+  document.getElementById('rscheme').addEventListener('change',updateFeePreview);
+  document.getElementById('rcat').addEventListener('change',updateFeePreview);
+  document.getElementById('rdoc').addEventListener('change',updateFeePreview);
+}
+
+function renderAll(){
+  renderStats();renderServing();renderQueue();
+  renderWaiting();renderRecords();renderAppts();buildDoctors();
+  document.getElementById('avg-sl').value=S.avgTime;
+  document.getElementById('avg-lbl').textContent=S.avgTime+'m';
+}
+
+// ─── FEE CALCULATOR ───────────────────────────────────────────
+function calcFee(docId, catKey, schemeId){
+  const doc = DOCTORS.find(d=>d.id===docId);
+  const base = doc ? doc.fee : 300;
+  const catDisc = Math.round(base * (CAT_DISC[catKey]||0) / 100);
+  const sch = schemeId ? SCHEMES.find(s=>s.id===schemeId) : null;
+  const schDisc = sch ? Math.round(base * sch.disc / 100) : 0;
+  const total = Math.max(0, base - catDisc - schDisc);
+  return {base, catDisc, schDisc, total};
+}
+function updateFeePreview(){
+  const docId = document.getElementById('rdoc').value;
+  const cat   = document.getElementById('rcat').value;
+  const sch   = document.getElementById('rscheme').value;
+  const fp    = document.getElementById('fee-preview');
+  if(!docId){fp.style.display='none';return;}
+  const f = calcFee(docId,cat,sch);
+  fp.style.display='block';
+  document.getElementById('fp-consult').textContent='₹'+f.base;
+  document.getElementById('fp-disc').textContent='−₹'+f.schDisc;
+  document.getElementById('fp-cat').textContent='−₹'+f.catDisc;
+  document.getElementById('fp-total').textContent='₹'+f.total;
+}
+
+// ─── REGISTER ─────────────────────────────────────────────────
+function registerPatient(){
+  const name=document.getElementById('rn').value.trim();
+  if(!name){toast('Enter patient name','err');return;}
+  const ph   =document.getElementById('rph').value.trim();
+  const age  =document.getElementById('rage').value.trim();
+  const gender=document.getElementById('rgender').value;
+  const blood =document.getElementById('rblood').value;
+  const docId =document.getElementById('rdoc').value;
+  const comp  =document.getElementById('rcomp').value.trim()||'General consultation';
+  const catKey=document.getElementById('rcat').value||'general';
+  const schId =document.getElementById('rscheme').value;
+  const doc   = docId?DOCTORS.find(d=>d.id===docId):DOCTORS.find(d=>d.avail)||DOCTORS[0];
+  const sch   = schId?SCHEMES.find(s=>s.id===schId):null;
+  const fee   = calcFee(doc.id, catKey, schId);
+  const tok   = S.nextToken++;
+  // Unique QR data
+  const uid   = 'QC26-'+tok+'-'+Date.now().toString(36).toUpperCase();
+
+  S.patients.push({
+    id:'p'+Date.now(),tok,name,ph,age,gender,blood,
+    docId:doc.id,docName:doc.name,docSpec:doc.spec,docRoom:doc.room,
+    comp,catKey,catLabel:CAT_LABEL[catKey]||'General',
+    schId:sch?.id||'',schAbbr:sch?.abbr||'',
+    baseFee:fee.base,schDisc:fee.schDisc,catDisc:fee.catDisc,feePaid:fee.total,
+    status:'waiting',regAt:new Date().toLocaleTimeString(),
+    uid, meds:[],notes:'',diag:'',vitals:'',tests:'',followup:'',
+  });
+  save();renderAll();
+  ['rn','rph','rage','rcomp'].forEach(i=>document.getElementById(i).value='');
+  ['rgender','rdoc','rscheme','rblood'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('rcat').value='general';
+  document.getElementById('fee-preview').style.display='none';
+  const f=document.getElementById('issue-flash');
+  f.style.display='block';
+  f.innerHTML=`<div style="padding:11px 14px;background:var(--green-l);border-radius:9px;color:var(--green);font-weight:700;font-size:13px;">
+    ✓ Token #${tok} issued — ${name} → ${doc.name} · Fee: ₹${fee.total}</div>`;
+  setTimeout(()=>{f.style.display='none';},4000);
+  toast(`🎫 Token #${tok} — ${name} — ₹${fee.total}`,'ok');
+  // Start auto timer if in consultation and auto advance on
+  if(S.autoAdvance && S.patients.some(p=>p.status==='in-consultation'))startTimer();
+}
+
+// ─── CALL NEXT ────────────────────────────────────────────────
+function callNext(){
+  const waiting=S.patients.filter(p=>p.status==='waiting');
+  if(!waiting.length){toast('No patients waiting','warn');return;}
+  // mark current done
+  S.patients=S.patients.map(p=>p.status==='in-consultation'?{...p,status:'done',doneAt:new Date().toLocaleTimeString()}:p);
+  const next=waiting[0];
+  S.patients=S.patients.map(p=>p.id===next.id?{...p,status:'in-consultation'}:p);
+  S.currentToken=next.tok;
+  save();renderAll();
+  toast(`📢 Token #${next.tok} — ${next.name} called`,'ok');
+  // flash card
+  const c=document.getElementById('sh-card');
+  c.style.boxShadow='0 0 0 4px rgba(255,255,255,.4)';
+  setTimeout(()=>{c.style.boxShadow='';},2000);
+  // restart timer
+  if(S.autoAdvance)startTimer();
+}
+
+// ─── AUTO TIMER ───────────────────────────────────────────────
+function toggleAutoAdvance(on){
+  S.autoAdvance=on;save();
+  setAutoToggleUI(on);
+  if(on){
+    const hasConsult=S.patients.some(p=>p.status==='in-consultation');
+    if(hasConsult)startTimer();
+    toast('⏱ Auto-advance enabled — '+S.avgTime+' min per patient','ok');
+  } else {
+    stopTimer();
+    toast('Auto-advance disabled','info');
+  }
+}
+function setAutoToggleUI(on){
+  const knob=document.getElementById('auto-knob');
+  const thumb=document.getElementById('auto-thumb');
+  if(knob){knob.style.background=on?'var(--teal)':'#ccc';}
+  if(thumb){thumb.style.left=on?'23px':'3px';}
+  document.getElementById('auto-toggle').checked=on;
+}
+function startTimer(){
+  stopTimer();
+  timerSecs=S.avgTime*60;
+  updateTimerDisplay();
+  document.getElementById('sh-timer-wrap').style.display='flex';
+  document.getElementById('auto-badge').classList.add('active');
+  timerInterval=setInterval(()=>{
+    timerSecs--;
+    updateTimerDisplay();
+    if(timerSecs<=0){
+      stopTimer();
+      const waiting=S.patients.filter(p=>p.status==='waiting');
+      if(waiting.length>0){
+        callNext();
+        toast('⏱ Time up! Auto-calling next patient','info');
+      }
+    }
+  },1000);
+}
+function stopTimer(){
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+  const tw=document.getElementById('sh-timer-wrap');
+  if(tw)tw.style.display='none';
+  const ab=document.getElementById('auto-badge');
+  if(ab)ab.classList.remove('active');
+}
+function updateTimerDisplay(){
+  const m=Math.floor(timerSecs/60);
+  const s=timerSecs%60;
+  const disp=document.getElementById('timer-disp');
+  const fill=document.getElementById('timer-fill');
+  if(disp)disp.textContent=m+':'+(s<10?'0':'')+s;
+  if(fill)fill.style.width=Math.max(0,(timerSecs/(S.avgTime*60))*100)+'%';
+}
+
+function resetQueue(){
+  if(!confirm('Reset today\'s queue? This cannot be undone.'))return;
+  S.patients=[];S.currentToken=null;S.nextToken=1;
+  stopTimer();save();renderAll();toast('Queue reset','info');
+}
+
+// ─── RENDER STATS ─────────────────────────────────────────────
+function renderStats(){
+  const w=S.patients.filter(p=>p.status==='waiting').length;
+  const c=S.patients.filter(p=>p.status==='in-consultation').length;
+  const d=S.patients.filter(p=>p.status==='done').length;
+  const rev=S.patients.reduce((a,p)=>a+(p.feePaid||0),0);
+  document.getElementById('sw').textContent=w;
+  document.getElementById('sc').textContent=c;
+  document.getElementById('sd').textContent=d;
+  document.getElementById('srev').textContent='₹'+rev;
+  document.getElementById('rec-rev').textContent='₹'+rev;
+  const done=S.patients.filter(p=>p.status==='done');
+  const dc=document.getElementById('done-card');
+  if(done.length){
+    dc.style.display='block';
+    document.getElementById('done-wrap').innerHTML=done.map(p=>`<span class="badge bd">#${p.tok} ${p.name.split(' ')[0]}</span>`).join('');
+  }else dc.style.display='none';
+}
+
+// ─── RENDER SERVING ───────────────────────────────────────────
+function renderServing(){
+  const cur=S.patients.find(p=>p.status==='in-consultation');
+  document.getElementById('sh-tok').textContent=cur?'#'+cur.tok:'—';
+  document.getElementById('sh-name').textContent=cur?cur.name:'No patient in consultation';
+  document.getElementById('sh-detail').textContent=cur?`${cur.comp} · ${cur.docName} · ${cur.docRoom}${cur.age?' · Age '+cur.age:''}${cur.catLabel?' · '+cur.catLabel:''}`:'' ;
+  const sch=cur&&cur.schId?SCHEMES.find(s=>s.id===cur.schId):null;
+  document.getElementById('sh-scheme-badge').innerHTML=sch?`<span style="background:rgba(255,255,255,.15);color:#fff;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">${sch.icon} ${sch.abbr}</span>`:'';
+}
+
+// ─── RENDER QUEUE ─────────────────────────────────────────────
+function renderQueue(){
+  const wt=S.patients.filter(p=>p.status==='waiting');
+  document.getElementById('q-chip').textContent=wt.length+' waiting';
+  const el=document.getElementById('queue-list');
+  if(!wt.length){el.innerHTML='<div class="empty"><div class="empty-icon">✓</div>Queue empty</div>';return;}
+  const hasC=S.patients.some(p=>p.status==='in-consultation');
+  el.innerHTML=wt.map((p,i)=>{
+    const ahead=i+(hasC?1:0);
+    const wait=ahead*S.avgTime;
+    const sch=p.schId?SCHEMES.find(s=>s.id===p.schId):null;
+    return`<div class="prow ${i===0?'p-next':''}">
+      <div class="tok-bub tok-w">#${p.tok}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</div>
+        <div style="font-size:12px;color:var(--slate-m);margin-top:2px;">${p.comp} · ${p.docName}</div>
+        <div style="font-size:11px;color:var(--slate-l);margin-top:1px;">${p.ph||''}${p.age?' · Age '+p.age:''}${p.blood?' · '+p.blood:''}</div>
+        <div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap;">
+          <span class="badge" style="background:#f1f5f9;color:var(--slate);font-size:10px;">${p.catLabel}</span>
+          ${sch?`<span class="badge bs" style="font-size:10px;">${sch.icon} ${sch.abbr}</span>`:''}
+          <span class="badge bo" style="font-size:10px;">₹${p.feePaid}</span>
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;">
+        <div style="font-size:14px;font-weight:800;color:${i===0?'var(--teal)':'var(--amber)'};">${!hasC&&i===0?'Next':fmtWait(wait)}</div>
+        <div style="font-size:11px;color:var(--slate-l);">${ahead===0?'next':ahead+' ahead'}</div>
+      </div>
+      <button onclick="openPtCard('${p.id}')" class="btn btn-ghost btn-sm" title="Patient Card / QR">🪪</button>
+      <button onclick="openRx('${p.id}')" class="btn btn-ghost btn-sm" title="Prescription">📝</button>
+      <button onclick="removeP('${p.id}')" class="btn btn-sm" style="background:var(--red-l);color:var(--red);border:none;" title="Remove">✕</button>
+    </div>`;
+  }).join('');
+}
+
+// ─── RENDER WAITING ROOM ──────────────────────────────────────
+function renderWaiting(){
+  const c=S.patients.find(p=>p.status==='in-consultation');
+  const wt=S.patients.filter(p=>p.status==='waiting');
+  const done=S.patients.filter(p=>p.status==='done');
+  document.getElementById('wr-tok').textContent=c?'#'+c.tok:'—';
+  document.getElementById('wr-name').textContent=c?c.name:'Waiting to begin';
+  document.getElementById('wr-doc').textContent=c?'With '+c.docName+' · '+c.docRoom:'';
+  document.getElementById('wr-w').textContent=wt.length;
+  document.getElementById('wr-avg').textContent=S.avgTime+'m';
+  document.getElementById('wr-done').textContent=done.length;
+  const board=document.getElementById('wr-board');
+  if(!wt.length){board.innerHTML='<div class="empty" style="padding:1.5rem;"><div class="empty-icon" style="font-size:28px;">✓</div>Queue clear</div>';return;}
+  board.innerHTML=wt.map((p,i)=>{
+    const ahead=i+(c?1:0);
+    const wait=ahead*S.avgTime;
+    return`<div class="qbr ${i===0?'qb1':''}">
+      <span style="font-size:12px;font-weight:800;color:${i===0?'var(--teal)':'#ccc'};min-width:22px;">${i+1}</span>
+      <span style="width:34px;height:34px;border-radius:7px;background:${i===0?'var(--teal)':'#f1f5f9'};color:${i===0?'#fff':'#666'};
+        display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;">#${p.tok}</span>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:700;">${p.name}</div>
+        <div style="font-size:11px;color:var(--slate-m);">${p.docName}</div></div>
+      <span style="font-size:13px;font-weight:800;color:${i===0?'var(--teal)':'var(--amber)'};">${fmtWait(wait)}</span>
+    </div>`;
+  }).join('');
+}
+
+function trackToken(){
+  const num=parseInt(document.getElementById('track-inp').value);
+  const el=document.getElementById('track-result');
+  if(!num){el.innerHTML='<p style="color:var(--red);font-size:13px;">Enter a valid token number</p>';return;}
+  const p=S.patients.find(x=>x.tok===num);
+  if(!p){el.innerHTML=`<div style="padding:12px;background:var(--red-l);border-radius:10px;color:var(--red);font-size:13px;font-weight:600;">Token #${num} not found.</div>`;return;}
+  const wt=S.patients.filter(x=>x.status==='waiting');
+  const c=S.patients.find(x=>x.status==='in-consultation');
+  if(p.status==='in-consultation'){
+    el.innerHTML=`<div style="padding:16px;background:var(--teal-l);border-radius:12px;border:1.5px solid var(--teal);">
+      <p style="font-size:17px;font-weight:800;color:var(--teal);">🟢 You're being seen right now!</p>
+      <p style="font-size:13px;color:var(--slate);margin-top:5px;">Please go to <strong>${p.docRoom}</strong> — ${p.docName}</p></div>`;
+  }else if(p.status==='done'){
+    el.innerHTML=`<div style="padding:16px;background:var(--green-l);border-radius:12px;">
+      <p style="font-size:16px;font-weight:800;color:var(--green);">✅ Consultation complete at ${p.doneAt||'today'}.</p>
+      <p style="font-size:13px;color:var(--slate);margin-top:4px;">Thank you for visiting. Fee paid: ₹${p.feePaid}</p></div>`;
+  }else{
+    const pos=wt.findIndex(x=>x.id===p.id);
+    const ahead=pos+(c?1:0);
+    const wait=ahead*S.avgTime;
+    const pct=Math.max(5,100-Math.round((pos/wt.length)*100));
+    el.innerHTML=`<div style="padding:16px;background:var(--amber-l);border-radius:12px;border:1.5px solid var(--amber);">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div>
+          <p style="font-size:14px;font-weight:800;color:var(--amber);">Token #${p.tok} — ${p.name}</p>
+          <p style="font-size:12px;color:var(--slate);margin-top:3px;">${ahead===0?'🎉 You are next!':ahead+' patient(s) ahead'}</p>
+          <p style="font-size:12px;color:var(--slate);margin-top:2px;">👨‍⚕️ ${p.docName} · ${p.docRoom}</p>
+          <p style="font-size:12px;color:var(--slate);">💰 Fee: ₹${p.feePaid} · ${p.catLabel}${p.schAbbr?' · '+p.schAbbr:''}</p>
+        </div>
+        <div style="text-align:right;">
+          <p style="font-size:30px;font-weight:900;color:var(--amber);line-height:1;">${fmtWait(wait)}</p>
+          <p style="font-size:10px;color:var(--slate-l);">est. wait</p>
+        </div>
+      </div>
+      <div class="prog"><div class="prog-fill" style="width:${pct}%"></div></div>
+      <button onclick="openPtCard('${p.id}')" class="btn btn-ghost btn-sm" style="margin-top:10px;width:100%;">🪪 View My Health Card & QR Code</button>
+    </div>`;
+  }
+}
+
+// ─── PATIENT CARD / QR ────────────────────────────────────────
+function openPtCard(pid){
+  const p=S.patients.find(x=>x.id===pid);if(!p)return;
+  const sch=p.schId?SCHEMES.find(s=>s.id===p.schId):null;
+  document.getElementById('pt-body').innerHTML=`
+    <div class="pt-card-header">
+      <div style="flex:1;">
+        <div style="font-size:10px;opacity:.6;letter-spacing:.8px;margin-bottom:4px;">AIIMS COMMUNITY HEALTH CENTRE</div>
+        <div style="font-size:22px;font-weight:900;margin-bottom:4px;">${p.name}</div>
+        <div style="font-size:13px;opacity:.8;">${p.gender||'—'} · ${p.age||'—'}yr · ${p.blood||'Blood group unknown'}</div>
+        <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;">
+          <div><div style="font-size:10px;opacity:.5;">TOKEN</div><div style="font-weight:900;font-size:20px;">#${p.tok}</div></div>
+          <div><div style="font-size:10px;opacity:.5;">DOCTOR</div><div style="font-weight:700;">${p.docName}</div></div>
+          <div><div style="font-size:10px;opacity:.5;">ROOM</div><div style="font-weight:700;">${p.docRoom}</div></div>
+          <div><div style="font-size:10px;opacity:.5;">REG. AT</div><div style="font-weight:700;">${p.regAt}</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="pt-qr-wrap" id="qr-render-${p.id}"></div>
+        <div style="font-size:10px;opacity:.55;text-align:center;margin-top:5px;">${p.uid}</div>
+      </div>
+    </div>
+
+    <div class="g2" style="margin-bottom:1rem;">
+      <div class="card" style="border:1px solid var(--teal-l);background:var(--teal-xl);padding:.9rem;">
+        <div style="font-size:11px;font-weight:700;color:var(--teal);margin-bottom:8px;">🩺 CLINICAL</div>
+        <div style="font-size:13px;margin-bottom:5px;"><strong>Complaint:</strong> ${p.comp}</div>
+        ${p.diag?`<div style="font-size:13px;margin-bottom:5px;"><strong>Diagnosis:</strong> ${p.diag}</div>`:''}
+        ${p.vitals?`<div style="font-size:13px;margin-bottom:5px;"><strong>Vitals:</strong> ${p.vitals}</div>`:''}
+        ${p.tests?`<div style="font-size:13px;"><strong>Tests:</strong> ${p.tests}</div>`:''}
+      </div>
+      <div class="card" style="padding:.9rem;">
+        <div style="font-size:11px;font-weight:700;color:var(--slate-m);margin-bottom:8px;">💰 FEE BREAKDOWN</div>
+        <div class="fee-row"><span>Consultation</span><span>₹${p.baseFee}</span></div>
+        ${p.catDisc?`<div class="fee-row"><span>${p.catLabel} Concession</span><span style="color:var(--blue);">−₹${p.catDisc}</span></div>`:''}
+        ${p.schDisc?`<div class="fee-row"><span>${p.schAbbr} Scheme</span><span style="color:var(--green);">−₹${p.schDisc}</span></div>`:''}
+        <div class="fee-row"><span>Total Paid</span><span>₹${p.feePaid}</span></div>
+        ${sch?`<div style="margin-top:8px;padding:6px 10px;background:var(--purple-l);border-radius:8px;font-size:12px;color:var(--purple);font-weight:600;">${sch.icon} ${sch.name}</div>`:''}
+      </div>
+    </div>
+
+    ${p.meds&&p.meds.length?`
+    <div style="margin-bottom:1rem;">
+      <div style="font-size:11px;font-weight:700;color:var(--slate-m);margin-bottom:8px;">💊 PRESCRIBED MEDICINES</div>
+      ${p.meds.map((m,i)=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:13px;">
+        <span><strong>${i+1}. ${m.name}</strong></span>
+        <span style="color:var(--slate-m);">${m.dose}${m.duration?' · '+m.duration:''}</span>
+      </div>`).join('')}
+    </div>`:''}
+
+    ${p.followup?`<div style="padding:10px 14px;background:var(--amber-l);border-radius:9px;font-size:13px;color:var(--amber);font-weight:600;margin-bottom:1rem;">📅 Follow-up: ${p.followup}</div>`:''}
+
+    <div style="background:#f8fafc;border-radius:10px;padding:12px 14px;font-size:12px;color:var(--slate-m);">
+      <strong>Scan QR code</strong> to access this health record online · ID: <code style="background:#e2e8f0;padding:2px 6px;border-radius:4px;">${p.uid}</code>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:1rem;">
+      <button onclick="openRx('${p.id}');closeModal('pt-overlay');" class="btn btn-teal btn-sm">📝 Write Prescription</button>
+      <button onclick="window.print()" class="btn btn-ghost btn-sm">🖨 Print Card</button>
+    </div>`;
+
+  document.getElementById('pt-overlay').classList.add('on');
+  // Generate QR
+  setTimeout(()=>{
+    const qrEl=document.getElementById('qr-render-'+p.id);
+    if(qrEl&&typeof QRCode!=='undefined'){
+      qrEl.innerHTML='';
+      new QRCode(qrEl,{
+        text:`QUEUE CURE '26\nPatient: ${p.name}\nToken: #${p.tok}\nID: ${p.uid}\nDoctor: ${p.docName}\nRoom: ${p.docRoom}\nDate: ${new Date().toLocaleDateString('en-IN')}`,
+        width:80,height:80,colorDark:'#0a7c63',colorLight:'#ffffff',
+        correctLevel:QRCode.CorrectLevel.M
+      });
+    }
+  },100);
+}
+
+// ─── APPOINTMENTS ─────────────────────────────────────────────
+function renderSlots(){
+  const docId=document.getElementById('adoc').value;
+  const date=document.getElementById('adate').value;
+  const grid=document.getElementById('slots-grid');
+  document.getElementById('atime').value='';
+  if(!docId||!date){grid.innerHTML='<p style="font-size:12px;color:#aaa;grid-column:1/-1;">Select doctor & date</p>';return;}
+  const doc=DOCTORS.find(d=>d.id===docId);
+  const key=docId+'_'+date;
+  const booked=(S.bookedSlots[key]||[]);
+  grid.innerHTML=doc.slots.map(s=>{
+    const isB=booked.includes(s);
+    return`<div class="slot ${isB?'booked':'open'}" onclick="${isB?'':'pickSlot(this,\''+s+'\')'}">
+      <div class="slot-t" style="font-size:13px;font-weight:800;">${s}</div>
+      <div class="slot-l" style="font-size:10px;margin-top:1px;">${isB?'Booked':'Open'}</div></div>`;
+  }).join('');
+}
+function pickSlot(el,t){
+  document.querySelectorAll('.slot').forEach(s=>{if(s.classList.contains('picked'))s.classList.replace('picked','open');});
+  el.classList.replace('open','picked');
+  document.getElementById('atime').value=t;
+}
+function bookAppt(){
+  const n=document.getElementById('an').value.trim();
+  const ph=document.getElementById('aph').value.trim();
+  const docId=document.getElementById('adoc').value;
+  const date=document.getElementById('adate').value;
+  const time=document.getElementById('atime').value;
+  const reason=document.getElementById('areason').value.trim();
+  const cat=document.getElementById('acat').value;
+  const schId=document.getElementById('ascheme').value;
+  if(!n||!docId||!date||!time){toast('Fill all required fields & pick a slot','err');return;}
+  const doc=DOCTORS.find(d=>d.id===docId);
+  const sch=schId?SCHEMES.find(s=>s.id===schId):null;
+  const fee=calcFee(docId,cat,schId);
+  const key=docId+'_'+date;
+  if(!S.bookedSlots[key])S.bookedSlots[key]=[];
+  S.bookedSlots[key].push(time);
+  S.appointments.push({
+    id:'a'+Date.now(),name:n,ph,docId,docName:doc.name,docSpec:doc.spec,
+    date,time,reason:reason||'General consultation',
+    catKey:cat,catLabel:CAT_LABEL[cat]||'General',
+    schId:sch?.id||'',schAbbr:sch?.abbr||'',
+    feePaid:fee.total,baseFee:fee.base,
+    status:'confirmed',bookedAt:new Date().toLocaleTimeString()
+  });
+  save();renderAll();renderSlots();
+  ['an','aph','areason'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('atime').value='';
+  document.querySelectorAll('.slot.picked').forEach(s=>s.classList.replace('picked','open'));
+  toast(`📅 Appointment confirmed — ${n} at ${time} · ₹${fee.total}`,'ok');
+}
+function renderAppts(){
+  const el=document.getElementById('appt-list');if(!el)return;
+  const today=new Date().toISOString().slice(0,10);
+  const list=S.appointments.filter(a=>a.date===today);
+  document.getElementById('appt-chip').textContent=list.length+' booked';
+  if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">📅</div>No appointments today</div>';return;}
+  el.innerHTML=list.map(a=>{
+    const sch=a.schId?SCHEMES.find(s=>s.id===a.schId):null;
+    return`<div class="prow">
+      <div style="width:52px;flex-shrink:0;text-align:center;">
+        <div style="font-size:14px;font-weight:900;color:var(--blue);">${a.time}</div>
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:14px;font-weight:700;">${a.name}</div>
+        <div style="font-size:12px;color:var(--slate-m);">${a.reason} · ${a.docName}</div>
+        <div style="font-size:11px;color:var(--slate-l);">${a.ph||''} · ${a.catLabel} · ₹${a.feePaid}</div>
+      </div>
+      ${sch?`<span class="badge bs">${sch.icon} ${sch.abbr}</span>`:''}
+      <span class="badge bc">Confirmed</span>
+      <button onclick="checkIn('${a.id}')" class="btn btn-teal btn-sm">Check In →</button>
+    </div>`;
+  }).join('');
+}
+function checkIn(id){
+  const a=S.appointments.find(x=>x.id===id);if(!a)return;
+  go('reception');
+  document.getElementById('rn').value=a.name;
+  document.getElementById('rph').value=a.ph||'';
+  document.getElementById('rdoc').value=a.docId;
+  document.getElementById('rcomp').value=a.reason;
+  document.getElementById('rcat').value=a.catKey||'general';
+  if(a.schId)document.getElementById('rscheme').value=a.schId;
+  updateFeePreview();
+  toast('Form pre-filled — verify & issue token','info');
+}
+
+// ─── DOCTORS ──────────────────────────────────────────────────
+function buildDoctors(){
+  const g=document.getElementById('doc-grid');if(!g)return;
+  g.innerHTML=DOCTORS.map(d=>{
+    const w=S.patients.filter(p=>p.docId===d.id&&p.status==='waiting').length;
+    const inC=S.patients.some(p=>p.docId===d.id&&p.status==='in-consultation');
+    const rev=S.patients.filter(p=>p.docId===d.id).reduce((a,p)=>a+(p.feePaid||0),0);
+    return`<div class="dc-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+        <div style="width:50px;height:50px;border-radius:13px;background:var(--teal-l);display:flex;align-items:center;justify-content:center;font-size:26px;">${d.icon}</div>
+        <div>
+          <div style="font-size:14px;font-weight:800;">${d.name}</div>
+          <div style="font-size:12px;color:var(--slate-m);">${d.spec} · ${d.room}</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;">
+        <span class="badge bp">${d.qual}</span>
+        <span class="badge" style="background:#f1f5f9;color:var(--slate);">${d.exp}</span>
+        <span class="badge ${d.avail?'bc':'br'}">${d.avail?'● Available':'✕ On Leave'}</span>
+      </div>
+      <div style="font-size:12px;color:var(--slate-m);margin-bottom:8px;">Base fee: <strong>₹${d.fee}</strong></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-size:13px;font-weight:700;color:${inC?'var(--teal)':w?'var(--amber)':'var(--green)'};">
+          ${inC?'🟢 In consult':w?'⏳ '+w+' waiting':'✓ Empty'}
+        </div>
+        <div style="font-size:13px;font-weight:700;color:var(--blue);">₹${rev}</div>
+      </div>
+      <div style="font-size:12px;color:var(--slate-m);margin-bottom:10px;line-height:1.5;">
+        <strong>Slots:</strong> ${d.slots.slice(0,5).join(', ')}${d.slots.length>5?' +'+(d.slots.length-5)+' more':''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── SCHEMES ──────────────────────────────────────────────────
+function buildSchemes(){
+  const g=document.getElementById('scheme-grid');if(!g)return;
+  g.innerHTML=SCHEMES.map(s=>`
+    <div class="sc-card" style="border-color:${s.c}30;background:${s.bg};" onclick="openScheme('${s.id}')">
+      ${s.active?`<div class="sc-ribbon" style="background:${s.c};color:#fff;">ACTIVE</div>`:''}
+      <div style="font-size:28px;margin-bottom:10px;">${s.icon}</div>
+      <div style="font-size:15px;font-weight:900;color:${s.c};margin-bottom:3px;">${s.abbr}</div>
+      <div style="font-size:12px;font-weight:700;color:${s.c};opacity:.85;margin-bottom:8px;line-height:1.3;">${s.name}</div>
+      <div style="font-size:12px;color:#555;margin-bottom:10px;line-height:1.5;">${s.desc.slice(0,85)}…</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:12px;font-weight:800;color:${s.c};">${s.coverage}</span>
+        <span style="font-size:11px;font-weight:700;color:#fff;background:${s.c};padding:2px 9px;border-radius:20px;">−${s.disc}% fee</span>
+      </div>
+      <div style="font-size:11px;font-weight:600;color:${s.c};opacity:.8;">Click for details →</div>
+    </div>`).join('');
+}
+function openScheme(id){
+  const s=SCHEMES.find(x=>x.id===id);
+  document.getElementById('sch-title').textContent=s.icon+' '+s.name;
+  const pts=S.patients.filter(p=>p.status!=='done');
+  document.getElementById('sch-body').innerHTML=`
+    <div style="background:${s.bg};border-radius:12px;padding:1.25rem;border:1.5px solid ${s.c}30;margin-bottom:1rem;">
+      <div style="font-size:20px;font-weight:900;color:${s.c};margin-bottom:6px;">${s.coverage} · <span style="background:${s.c};color:#fff;padding:2px 10px;border-radius:20px;font-size:14px;">−${s.disc}% consultation fee</span></div>
+      <div style="font-size:13px;color:#444;line-height:1.6;">${s.desc}</div>
+    </div>
+    <div class="g2" style="margin-bottom:1rem;">
+      <div>
+        <p style="font-size:12px;font-weight:700;color:var(--slate-m);margin-bottom:8px;">ELIGIBILITY</p>
+        <p style="font-size:13px;line-height:1.6;">${s.eligible}</p>
+        <p style="font-size:12px;color:var(--slate-m);margin-top:6px;">Ministry: ${s.ministry}</p>
+      </div>
+      <div>
+        <p style="font-size:12px;font-weight:700;color:var(--slate-m);margin-bottom:8px;">DOCUMENTS REQUIRED</p>
+        ${s.docs.map(d=>`<div style="font-size:13px;padding:5px 0;border-bottom:1px solid #f0f0f0;">📄 ${d}</div>`).join('')}
+      </div>
+    </div>
+    <div>
+      <p style="font-size:12px;font-weight:700;color:var(--slate-m);margin-bottom:8px;">APPLY TO ACTIVE PATIENT</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <select class="fi" id="sch-pt" style="flex:1;min-width:200px;">
+          <option value="">Select patient…</option>
+          ${pts.map(p=>`<option value="${p.id}">#${p.tok} ${p.name}</option>`).join('')}
+        </select>
+        <button class="btn btn-teal" onclick="applyScheme('${s.id}','${s.abbr}',${s.disc})">Apply ${s.abbr}</button>
+      </div>
+    </div>`;
+  document.getElementById('sch-overlay').classList.add('on');
+}
+function applyScheme(schId,abbr,disc){
+  const pid=document.getElementById('sch-pt').value;
+  if(!pid){toast('Select a patient','err');return;}
+  S.patients=S.patients.map(p=>{
+    if(p.id!==pid)return p;
+    const schDisc=Math.round(p.baseFee*disc/100);
+    const total=Math.max(0,p.baseFee-p.catDisc-schDisc);
+    return{...p,schId,schAbbr:abbr,schDisc,feePaid:total};
+  });
+  save();renderAll();closeModal('sch-overlay');
+  toast('✅ '+abbr+' applied — fee updated','ok');
+}
+
+// ─── RECORDS ──────────────────────────────────────────────────
+function renderRecords(){
+  const tb=document.getElementById('rec-body');if(!tb)return;
+  if(!S.patients.length){tb.innerHTML='<tr><td colspan="10" style="text-align:center;padding:2.5rem;color:var(--slate-l);">No patients today</td></tr>';return;}
+  tb.innerHTML=S.patients.map(p=>{
+    const sch=p.schId?SCHEMES.find(s=>s.id===p.schId):null;
+    const sc=p.status==='waiting'?'bw':p.status==='in-consultation'?'bc':'bd';
+    const sl=p.status==='waiting'?'Waiting':p.status==='in-consultation'?'In Consult':'Done';
+    return`<tr>
+      <td><strong style="color:var(--teal);">#${p.tok}</strong></td>
+      <td><div style="font-weight:600;">${p.name}</div><div style="font-size:11px;color:var(--slate-l);">${p.ph||''}</div></td>
+      <td>${p.age||'—'} / ${p.gender||'—'}</td>
+      <td style="font-size:12px;">${p.docName}</td>
+      <td style="font-size:12px;">${p.comp}</td>
+      <td><span class="badge" style="background:#f1f5f9;color:var(--slate);font-size:10px;">${p.catLabel}</span></td>
+      <td>${sch?`<span class="badge bs">${sch.abbr}</span>`:'-'}</td>
+      <td style="font-weight:700;color:var(--teal);">₹${p.feePaid}<div style="font-size:10px;color:var(--slate-l);font-weight:400;">of ₹${p.baseFee}</div></td>
+      <td><span class="badge ${sc}">${sl}</span></td>
+      <td style="display:flex;gap:5px;">
+        <button onclick="openPtCard('${p.id}')" class="btn btn-ghost btn-sm" title="Health Card">🪪</button>
+        <button onclick="openRx('${p.id}')" class="btn btn-ghost btn-sm" title="Prescription">📝</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+function filterRec(){
+  const q=document.getElementById('rec-q').value.toLowerCase();
+  const f=document.getElementById('rec-f').value.toLowerCase();
+  document.querySelectorAll('#rec-body tr').forEach(row=>{
+    const txt=row.textContent.toLowerCase();
+    row.style.display=(!q||txt.includes(q))&&(!f||txt.includes(f))?'':'none';
+  });
+}
+
+// ─── PRESCRIPTION ─────────────────────────────────────────────
+function openRx(pid){
+  const p=S.patients.find(x=>x.id===pid);if(!p)return;
+  const doc=DOCTORS.find(d=>d.id===p.docId)||{name:'Doctor',spec:'',qual:'',room:''};
+  rxPid=pid;tempMeds=Array.isArray(p.meds)?p.meds.map(m=>({...m})):[];
+  document.getElementById('rx-body').innerHTML=`
+    <div class="rx-hdr">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div style="font-size:11px;opacity:.6;letter-spacing:.8px;margin-bottom:4px;">AIIMS COMMUNITY HEALTH CENTRE · NEW DELHI</div>
+          <div style="font-size:20px;font-weight:900;margin-bottom:2px;">${doc.name}</div>
+          <div style="font-size:13px;opacity:.8;">${doc.spec}${doc.qual?' · '+doc.qual:''}${doc.room?' · '+doc.room:''}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:36px;font-weight:900;opacity:.9;">℞</div>
+          <div style="font-size:11px;opacity:.6;">${new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</div>
+          <div style="font-size:11px;opacity:.6;">Token #${p.tok}</div>
+        </div>
+      </div>
+      <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.2);display:flex;gap:2rem;flex-wrap:wrap;">
+        <div><div style="font-size:10px;opacity:.5;">PATIENT</div><div style="font-weight:800;font-size:15px;">${p.name}</div></div>
+        <div><div style="font-size:10px;opacity:.5;">AGE/SEX</div><div style="font-weight:700;">${p.age||'—'}yr / ${p.gender||'—'}</div></div>
+        <div><div style="font-size:10px;opacity:.5;">BLOOD</div><div style="font-weight:700;">${p.blood||'Unknown'}</div></div>
+        <div><div style="font-size:10px;opacity:.5;">COMPLAINT</div><div style="font-weight:700;">${p.comp}</div></div>
+        <div><div style="font-size:10px;opacity:.5;">CATEGORY</div><div style="font-weight:700;">${p.catLabel}</div></div>
+        ${p.schAbbr?`<div><div style="font-size:10px;opacity:.5;">SCHEME</div><div style="font-weight:700;">${p.schAbbr}</div></div>`:''}
+        <div><div style="font-size:10px;opacity:.5;">FEE PAID</div><div style="font-weight:700;">₹${p.feePaid}</div></div>
+      </div>
+    </div>
+    <div class="g2" style="margin-bottom:1rem;">
+      <div><label class="fl">Diagnosis *</label><input class="fi" id="rx-diag" value="${p.diag||''}" placeholder="e.g. Acute Viral Fever"/></div>
+      <div><label class="fl">Vitals (BP · Pulse · Temp · SpO₂)</label><input class="fi" id="rx-vitals" value="${p.vitals||''}" placeholder="120/80 · 78bpm · 98.6°F · 98%"/></div>
+    </div>
+    <div style="margin-bottom:1rem;">
+      <label class="fl">Clinical Notes</label>
+      <textarea class="fi" id="rx-notes" rows="2" placeholder="Examination findings…">${p.notes||''}</textarea>
+    </div>
+    <div style="margin-bottom:1rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <label class="fl" style="margin:0;">💊 Medicines</label>
+        <div style="display:flex;gap:8px;">
+          <button onclick="addMed()" class="btn btn-ghost btn-sm">+ Row</button>
+          <button onclick="presetMeds()" class="btn btn-ghost btn-sm">⚡ Presets</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="tbl">
+          <thead><tr><th>#</th><th>Medicine</th><th>Indication</th><th>Dose</th><th>Duration</th><th>Instructions</th><th></th></tr></thead>
+          <tbody id="rx-med-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="g2" style="margin-bottom:1rem;">
+      <div><label class="fl">🔬 Lab Tests</label><input class="fi" id="rx-tests" value="${p.tests||''}" placeholder="CBC, RBS, X-Ray Chest PA…"/></div>
+      <div><label class="fl">📅 Follow-up</label><input class="fi" id="rx-fu" value="${p.followup||''}" placeholder="After 5 days / SOS"/></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button onclick="saveRx()" class="btn btn-teal">💾 Save</button>
+      <button onclick="window.print()" class="btn btn-ghost">🖨 Print</button>
+      <button onclick="closeModal('rx-overlay')" class="btn btn-ghost">Close</button>
+    </div>`;
+  renderMedTable();
+  document.getElementById('rx-overlay').classList.add('on');
+}
+function renderMedTable(){
+  const tb=document.getElementById('rx-med-body');if(!tb)return;
+  if(!tempMeds.length){tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--slate-l);padding:12px;font-size:13px;">No medicines — click Row or Presets</td></tr>';return;}
+  tb.innerHTML=tempMeds.map((m,i)=>`<tr>
+    <td style="color:var(--slate-m);">${i+1}</td>
+    <td><select class="fi" style="font-size:12px;padding:5px 8px;min-width:175px;" onchange="tempMeds[${i}].name=this.value;renderMedTable()">
+      ${MEDICINES.map(x=>`<option value="${x.name}" ${m.name===x.name?'selected':''}>${x.name}</option>`).join('')}
+    </select></td>
+    <td style="font-size:12px;color:var(--slate-m);min-width:110px;">${MEDICINES.find(x=>x.name===m.name)?.use||m.indication||'—'}</td>
+    <td><input class="fi" style="font-size:12px;padding:5px 8px;min-width:100px;" value="${m.dose||''}" placeholder="1 tab BD" oninput="tempMeds[${i}].dose=this.value"/></td>
+    <td><input class="fi" style="font-size:12px;padding:5px 8px;min-width:80px;" value="${m.duration||''}" placeholder="5 days" oninput="tempMeds[${i}].duration=this.value"/></td>
+    <td><input class="fi" style="font-size:12px;padding:5px 8px;min-width:100px;" value="${m.instructions||''}" placeholder="After food" oninput="tempMeds[${i}].instructions=this.value"/></td>
+    <td><button onclick="tempMeds.splice(${i},1);renderMedTable()" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:16px;">✕</button></td>
+  </tr>`).join('');
+}
+function addMed(){tempMeds.push({name:MEDICINES[0].name,indication:MEDICINES[0].use,dose:MEDICINES[0].dose,duration:'5 days',instructions:'After food'});renderMedTable();}
+function presetMeds(){
+  [{name:'Paracetamol 500mg',indication:'Fever / Pain',dose:'1 tab TDS',duration:'5 days',instructions:'After food'},
+   {name:'Omeprazole 20mg',indication:'Acidity',dose:'1 cap OD',duration:'5 days',instructions:'Before breakfast'}]
+  .forEach(m=>tempMeds.push(m));renderMedTable();
+}
+function saveRx(){
+  S.patients=S.patients.map(p=>p.id===rxPid?{...p,
+    diag:document.getElementById('rx-diag').value,
+    vitals:document.getElementById('rx-vitals').value,
+    notes:document.getElementById('rx-notes').value,
+    tests:document.getElementById('rx-tests').value,
+    followup:document.getElementById('rx-fu').value,
+    meds:[...tempMeds]
+  }:p);
+  save();renderAll();closeModal('rx-overlay');
+  toast('📝 Prescription saved','ok');
+}
+
+// ─── UTILITIES ────────────────────────────────────────────────
+function removeP(id){
+  if(!confirm('Remove patient from queue?'))return;
+  S.patients=S.patients.filter(p=>p.id!==id);
+  save();renderAll();toast('Patient removed','warn');
+}
+function fmtWait(m){
+  if(m<=0)return'Next!';
+  if(m<60)return'~'+m+'m';
+  const h=Math.floor(m/60),r=m%60;
+  return r?'~'+h+'h '+r+'m':'~'+h+'h';
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────
+const NAV=['reception','appointments','doctors','schemes','waiting','records'];
+function go(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('page-'+name).classList.add('on');
+  document.querySelectorAll('.nav-tab')[NAV.indexOf(name)].classList.add('on');
+  if(name==='appointments')renderSlots();
+  if(name==='schemes')buildSchemes();
+  if(name==='doctors')buildDoctors();
+}
+function closeModal(id){document.getElementById(id).classList.remove('on');}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on');}));
+
+// ─── DROPDOWNS ────────────────────────────────────────────────
+function fillDropdowns(){
+  ['rdoc','adoc'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    el.innerHTML=id==='rdoc'?'<option value="">Any available doctor</option>':'';
+    DOCTORS.forEach(d=>{
+      const o=document.createElement('option');
+      o.value=d.id;o.textContent=d.name+' — '+d.spec+(d.avail?'':' (Leave)');
+      el.appendChild(o);
+    });
+  });
+  ['rscheme','ascheme'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    el.innerHTML='<option value="">None / Self-pay</option>';
+    SCHEMES.forEach(s=>{
+      const o=document.createElement('option');
+      o.value=s.id;o.textContent=s.abbr+' — '+s.name+' (−'+s.disc+'%)';
+      el.appendChild(o);
+    });
+  });
+}
+
+// ─── TOAST ────────────────────────────────────────────────────
+let tt;
+function toast(msg,type='info'){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.className='toast on t-'+(type==='ok'?'ok':type==='err'?'err':type==='warn'?'warn':'info');
+  clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3500);
+}
+
+// ─── BOOT ──────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
